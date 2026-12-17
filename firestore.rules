@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember() {
+      return signedIn()
+        && resource.data.members is list
+        && request.auth.uid in resource.data.members;
+    }
+
+    match /households/{houseId} {
+      // A household code is an invitation secret. Keep it long and share it only
+      // with the second household member. Listing all households is never allowed.
+      allow get: if signedIn();
+      allow list: if false;
+
+      // The first member creates the household and becomes its owner/member.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members', 'state', 'createdAt', 'updatedAt'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 1
+        && request.resource.data.members[0] == request.auth.uid
+        && request.resource.data.state is map;
+
+      // Existing members may update checklist state. One additional signed-in
+      // user may join an otherwise single-member household; no third member.
+      allow update: if signedIn() && (
+        (isMember()
+          && request.resource.data.members == resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'updatedAt'])
+          && request.resource.data.state is map)
+        ||
+        (resource.data.members is list
+          && resource.data.members.size() == 1
+          && request.resource.data.members is list
+          && request.resource.data.members.size() == 2
+          && request.resource.data.members[0] == resource.data.members[0]
+          && request.resource.data.members[1] == request.auth.uid
+          && !(request.auth.uid in resource.data.members)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'updatedAt']))
+      );
+
+      allow delete: if false;
+    }
+  }
+}

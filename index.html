@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7eee8"><title>خانه‌یار</title>
+<style>
+:root{--bg:#fbf7f2;--card:#fff;--ink:#443d3a;--muted:#817773;--pink:#d98fa3;--pink2:#f8e7ec;--green:#7eaa91;--line:#eee4df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Arial",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:20px 14px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:26px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}.badge{background:var(--pink2);color:#96556a;border-radius:20px;padding:8px 12px;font-size:12px}
+.panel,.taskgroup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+input,select,button{font:inherit;border-radius:12px;padding:12px;border:1px solid var(--line);background:white;color:var(--ink);min-height:44px}
+button{cursor:pointer;background:var(--pink);border-color:var(--pink);color:white;font-weight:bold}button.secondary{background:white;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1}.tabs button.active{background:#8eaa96;border-color:#8eaa96}
+.progress{height:12px;background:#f1e9e5;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+h2{font-size:17px;margin:0 0 12px}.taskgroup h3{font-size:15px;margin:0 0 10px;color:#936678}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid #f3eeeb}.task:first-of-type{border-top:0}
+.task input{width:21px;height:21px;min-height:21px;margin:1px 0 0;accent-color:var(--green);flex:0 0 auto}
+.task label{flex:1;line-height:1.7;font-size:14px}.done label{text-decoration:line-through;color:#9b928e}
+.meta{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:12px;background:#f5f0e9;font-size:12px;line-height:1.8;color:#6c625c;margin-top:10px}
+#status{font-size:12px;color:var(--muted);min-height:20px;margin-top:8px}
+@media(max-width:420px){h1{font-size:23px}.wrap{padding:16px 11px 35px}.panel,.taskgroup{padding:13px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><h1>🏡 خانه‌یار</h1><div class="sub">کارهای خانه، منظم و دونفره</div></div><span class="badge" id="connection">آماده اتصال</span></header>
+
+<section class="panel" id="setup">
+<h2>ورود به خانه مشترک</h2>
+<div class="row"><input id="houseCode" placeholder="کد مشترک خانه" autocomplete="off"><input id="personName" placeholder="نام شما" maxlength="24"></div>
+<div class="row" style="margin-top:10px"><button id="join">ورود به خانه</button><button class="secondary" id="forget">خروج از این دستگاه</button></div>
+<div class="notice">برای همگام‌سازی دو گوشی، ابتدا تنظیمات Firebase را در فایل app.js وارد کنید. هر دو نفر باید دقیقاً از یک کد مشترک استفاده کنند.</div>
+</section>
+
+<section id="app" class="hidden">
+<div class="panel">
+<div class="row"><div><strong id="hello">سلام!</strong><div class="small" id="today"></div></div><button class="secondary" id="changeUser">تغییر کاربر</button></div>
+<div class="tabs"><button class="active" data-tab="daily">روزانه</button><button data-tab="weekly">هفتگی</button></div>
+<div class="stats"><span id="progressLabel">۰ از ۰ کار</span><strong id="percent">۰٪</strong></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="small" id="scope"></div>
+</div>
+<div id="dailyView"></div><div id="weeklyView" class="hidden"></div>
+<div class="panel"><h2>وضعیت همگام‌سازی</h2><div class="small" id="syncText">در انتظار اتصال…</div><div id="status" aria-live="polite"></div></div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
