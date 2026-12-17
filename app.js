@@ -70,35 +70,64 @@ async function toggleTask(e){
  catch(err){setStatus("ذخیره انجام نشد؛ اتصال و قوانین Firebase را بررسی کنید.");}
 }
 async function enter(){
- room=$("houseCode").value.trim();person=$("personName").value.trim();
- if(room.length<4||!person){setStatus("کد مشترک (حداقل ۴ نویسه) و نام خود را وارد کنید.");return;}
- try{
-  initFirebase();$("connection").textContent="در حال اتصال…";
-  await signInAnonymously(auth);
-  roomRef=doc(db,"households",room);
-  // Create the household for the first member, or let exactly one invited member join.
-  await runTransaction(db,async tx=>{
-   const snap=await tx.get(roomRef);
-   if(!snap.exists()){
-    tx.set(roomRef,{members:[auth.currentUser.uid],state:{daily:{},weekly:{}},createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-   } else {
-    const members=snap.data().members||[];
-    if(members.includes(auth.currentUser.uid)) return;
-    if(members.length>=2) throw new Error("این خانه دو عضو دارد و ظرفیت آن تکمیل شده است.");
-    tx.update(roomRef,{members:[...members,auth.currentUser.uid],updatedAt:serverTimestamp()});
-   }
-  });
-  if(unsubscribe)unsubscribe();
-  unsubscribe=onSnapshot(roomRef,snap=>{
-   state=snap.exists()?(snap.data().state||{daily:{},weekly:{}}):{daily:{},weekly:{}};
-   render();$("syncText").textContent="متصل؛ تغییرات به‌صورت زنده دریافت می‌شوند.";
-   $("connection").textContent="متصل";
-  },err=>{setStatus("خطای دسترسی: قوانین Firestore را بررسی کنید.");});
-  $("setup").classList.add("hidden");$("app").classList.remove("hidden");
-  $("hello").textContent=`سلام ${person} 🌷`;$("today").textContent=dateFa;
-  localStorage.setItem("khaneYarRoom",room);localStorage.setItem("khaneYarPerson",person);
-  tab="daily";selectTab();
- }catch(err){$("connection").textContent="بدون اتصال";setStatus(err.message||"اتصال برقرار نشد.");}
+ async function enter(){
+  person=$("personName").value.trim();
+
+  if(!person){
+    setStatus("لطفاً نام خود را وارد کنید.");
+    return;
+  }
+
+  try{
+    initFirebase();
+    $("connection").textContent="در حال اتصال…";
+
+    await signInAnonymously(auth);
+
+    room="khaneyar-global";
+    roomRef=doc(db,"households",room);
+
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(roomRef);
+
+      if(!snap.exists()){
+        tx.set(roomRef,{
+          state:{daily:{},weekly:{}},
+          createdAt:serverTimestamp(),
+          updatedAt:serverTimestamp()
+        });
+      }
+    });
+
+    if(unsubscribe)unsubscribe();
+
+    unsubscribe=onSnapshot(roomRef,snap=>{
+      state=snap.exists()
+        ?(snap.data().state||{daily:{},weekly:{}})
+        :{daily:{},weekly:{}};
+
+      render();
+      $("syncText").textContent="متصل؛ تغییرات به‌صورت زنده دریافت می‌شوند.";
+      $("connection").textContent="متصل";
+    },err=>{
+      setStatus("خطای دسترسی: "+err.message);
+    });
+
+    $("setup").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("hello").textContent=`سلام ${person} 🌷`;
+    $("today").textContent=dateFa;
+
+    localStorage.setItem("khaneYarPerson",person);
+
+    tab="daily";
+    selectTab();
+
+  }catch(err){
+    $("connection").textContent="بدون اتصال";
+    setStatus(err.message||"اتصال برقرار نشد.");
+  }
+}
 }
 function selectTab(){
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
